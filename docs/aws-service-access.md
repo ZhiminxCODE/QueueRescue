@@ -1,6 +1,6 @@
 # Scoped AWS service policy preparation
 
-Status: service policies are implemented and tested offline; none has been granted. The separate [initial IAM role-delegation grant](aws-role-access.md) was explicitly approved and applied on November 25. Actual service provisioning authorization, administrator bootstrap, quota resolution and grant/apply review remain outstanding.
+Status: service policies are implemented and tested offline; none has been granted. The separate [initial IAM role-delegation grant](aws-role-access.md) was explicitly approved and applied on November 25. Actual service provisioning authorization, administrator bootstrap and grant/apply review remain outstanding. Lambda capacity was verified at 1,000 on November 27; recheck before activation.
 
 ## Scope and limits
 
@@ -67,6 +67,24 @@ The bundle includes:
 Select and review the nested policy documents; the entire JSON bundle is not an attachable IAM policy. An administrator must inspect all effective policies, trust/resource policies, the runtime boundary, existing resource ownership, region/global exceptions and current Terraform source before any grant. Never attach both the packed policies and duplicate individual fragments.
 
 Email subscriptions are limited to the exact topic, `email` protocol and reviewed endpoint. No arbitrary endpoint subscription or SNS publish grant is included. The optional exact-budget grant uses `budgets:ModifyBudget`, which is coarse and can also delete that budget; it is an explicit review point. Budget alerts are delayed warnings, not spending caps. Confirm notification delivery separately.
+
+## Concrete first-apply review — November 28
+
+The November 27 real saved idle plan contains 64 creates and passes selected checks. November 28 offline review rechecked its binary/JSON/source hashes and the four prepared permission-document hashes. All match their recorded values; 28 role/service policy tests pass. This verifies local artifacts, not current effective AWS access. The live session check returned `ExpiredLoginSession`; billing and current IAM inspection still require sign-in.
+
+The saved plan exposes six complete trust documents: five roles trust only `lambda.amazonaws.com`, and the workflow role trusts only `states.amazonaws.com`, through `sts:AssumeRole`. Its known workflow inline policy permits invoking only the replay function. These seven documents were checked against the expected contents. The plan also contains 17 unknown policy/definition fields: five function inline policies, the evidence bucket policy, four queue TLS policies, the workflow definition, and six provider-computed policy views on the bucket/topic/queues. Computed views are not six additional configured policy resources. Unknown values are not evidence that a policy is absent or safe; [Terraform documents their plan-time behavior](https://developer.hashicorp.com/terraform/language/expressions/references#values-not-yet-known).
+
+Before approval, review the pinned `compute.tf` and `storage.tf` expressions that produce these documents: per-function data/queue/log access, ledger key restrictions, evidence prefix, TLS/encryption denials and the recovery workflow. After any approved first apply, read back the resolved documents and compare exact principals, actions, resources and conditions before enabling workers. The private `.data/deployment-access-review/saved-plan-policy-review.json` records the known documents and unresolved fields tied to the saved-plan hashes. It remains `deployment_ready=false`.
+
+Proposed sequence for review, with no permission or deployment change authorized yet:
+
+1. Verify billing-plan/service eligibility in the intended account and confirm the complete demo/cleanup exposure against the accepted $1 tolerance. Keep credits/allowances at zero in estimates until verified. Establish cleanup access before creating resources.
+2. Prefer having an existing authorized non-root administrator prepare and review a fresh **full idle plan** in canonical Terraform state for the first apply. This avoids granting persistent wildcard create access merely to obtain generated IDs. Verify the administrator's effective access, runtime boundary and any account-wide API logging changes separately. Do not create an administrator identity or attach AdministratorAccess as part of this proposal.
+3. Obtain approval of that exact saved plan, cost/cleanup window and privileged actions, then apply only the approved plan with consumers/replay disabled. Preserve state. Any partial failure requires inventory and a new plan before retrying; never rerun a stale binary after state changes.
+4. Read the real API ID, regional pool ID and both mapping UUIDs from Terraform state and verify ownership against live resources. Confirm disabled mappings, worker concurrency zero, resolved policies and data protection. Record the exact bindings in ignored storage; regenerate and review both packed service documents before any developer attachment.
+5. Review application-user administration, bounded synthetic seeding, worker activation and destructive cleanup as separate actions. Keep workers off until notifications, distinct identities and recovery checks are ready.
+
+This is a proposed administrator-assisted first apply, not a saved bootstrap plan or confirmation of administrator access. If a targeted bootstrap is chosen instead, it needs its own saved plan and dependency/cost review: [Terraform targeting includes dependencies and is intended for exceptional circumstances](https://developer.hashicorp.com/terraform/cli/commands/plan#resource-targeting). In particular, targeting an event mapping can pull in consumer/function dependencies; it is not a promise of creating only four inexpensive ID-bearing objects. After any bootstrap, discard the original full-plan approval candidate and prepare a new full plan against updated state. The minimal/idle checker deliberately rejects partial inventories.
 
 ## Verification and release order
 
