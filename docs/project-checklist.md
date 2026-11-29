@@ -16,6 +16,7 @@ Status reviewed November 18, 2026 against the original technical prototype and t
 - [x] Non-root development identity, MFA, temporary CLI sign-in, and a limited account-inspection policy verified.
 - [x] Fresh Terraform defaults use minimal mode with consumers/replay off. A one-cent budget warning is configurable; it is not a spending cap.
 - [x] Latest implementation checks passed: 230 Python tests, 33 frontend tests including an isolated hosting release build, deterministic Lambda packaging, Terraform validation and 32 mocked Terraform plans. CI is configured; this is not a claim about an uninspected remote CI run.
+- [x] Automated dependency advisory checks for the npm lockfile and all 23 pinned Python runtime/test packages, on pull requests, main pushes, manual dispatch and a weekly schedule. [Scope, local verification and reproduction](security-review.md#automated-dependency-checks--november-28). No AWS credentials or automatic dependency updates are used.
 
 ## Local GitHub showcase
 

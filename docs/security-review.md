@@ -33,3 +33,18 @@ AWS documents [required versus optional MFA and first-sign-in exceptions](https:
 - Terraform formatting and schema validation passed; all 12 mocked-provider plans passed. Lambda packaging from pinned requirements passed. Mocking does not establish real IAM authorization, account quota, service behavior or billing.
 
 Raw scan/test/build output stays in ignored `.data/`; dependencies and Lambda/frontend build artifacts are excluded from Git. Reproduce with the commands in the README and `terraform -chdir=infra/aws test` using the pinned tool/provider. Never run apply as a substitute for offline validation.
+
+## Automated dependency checks — November 28
+
+The separate [Dependency security workflow](../.github/workflows/dependency-security.yml) runs on pushes to `main`, pull requests, manual dispatch and Mondays at 13:23 UTC. It audits the npm lockfile, including development dependencies, and all 23 pinned Lambda/offline-test Python packages using PyPA `pip-audit==2.10.1`. Both Python requirements files are passed explicitly: the selected `--disable-pip --no-deps` mode does not expand the test file's nested runtime include. This avoids silently auditing only the 16 test packages. The scanner queries advisory metadata without installing or resolving application dependencies. See [PyPA's supported audit modes](https://github.com/pypa/pip-audit#usage).
+
+Known advisories and scanner failures fail their jobs; the workflow performs no automatic dependency fixes. Its token has only `contents: read`, checkout does not persist credentials, and it uses no AWS credentials or deployment steps. Scanner installation is confined to the CI runner. Local verification used an isolated ignored environment, actionlint validation and the exact audit commands: no reported npm advisories and no reported advisories or skipped entries across all 23 Python packages. These are dated advisory results, not proof of vulnerability absence. Remote execution is a separate check.
+
+To reproduce without changing the running application's environment:
+
+```sh
+npm audit --package-lock-only
+python3 -m venv .data/security-audit-venv
+.data/security-audit-venv/bin/python -m pip install pip-audit==2.10.1
+.data/security-audit-venv/bin/python -m pip_audit --strict --disable-pip --no-deps -r cloud/requirements.txt -r requirements-aws-test.txt
+```
