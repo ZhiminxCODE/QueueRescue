@@ -1,6 +1,6 @@
 # Proposed paid AWS demonstration
 
-Prepared November 19, updated November 27, 2026. **The user accepted the $1 project tolerance, approved the quota request, and approved/applied the initial bounded IAM role-management grant. Service permission grants, actual deployment and deletion remain unapproved.** The accepted tolerance replaces the previous strict-$0 cost decision for this proposed single demo; it does not authorize applying infrastructure before review. This workload proposal accompanies a separately saved November 27 idle plan; neither is approved for apply.
+Prepared November 19, updated November 28, 2026. **The user accepted the $1 project tolerance, approved the quota request, and approved/applied the initial bounded IAM role-management grant. Service permission grants, actual deployment and deletion remain unapproved.** The accepted tolerance replaces the previous strict-$0 cost decision for this proposed single demo; it does not authorize applying infrastructure before review. This workload proposal accompanies a separately saved November 27 idle plan; neither is approved for apply.
 
 ## Recommendation
 
@@ -25,6 +25,10 @@ The refreshed private report is `.data/aws-readiness-current.json`, refreshed No
 This narrow inspection is not a complete resource inventory or billing audit. It does not prove there are no unrelated resources or charges.
 
 The table above records the November 27 read-only refresh. On November 25, a separate live IAM review and explicit approval established the [initial exact-role management grant](aws-role-access.md). The developer is no longer inspection-only, but service provisioning and controlled bootstrap remain incomplete. Runtime roles are still absent and the new ceiling is not attached to the developer as an identity permission policy.
+
+November 28 follow-up: the renewed developer session matched the expected identity, read current capacity and Free Tier usage, and confirmed that all six runtime roles are absent. Reading the developer's policy inventory and boundary metadata was denied. A separate administrator console inspection read the existing policies and billing pages; detailed amounts and account evidence remain private in `.data/deployment-access-review/`. The account settings show **IAM user/role access to Billing information deactivated**, explaining an account-level prerequisite behind the developer's billing errors. This setting was not changed. The console confirms us-east-1 is enabled by default and the account is not part of an AWS Organization. It does not establish the account's Free Tier plan classification or complete service coverage. Continue deducting no unverified allowances or credits.
+
+The user chose **administrator console inspection only** instead of the optional developer inspection-policy grant. Do not create or attach `queuerescue-dev-access-review` from its ignored proposal. This choice also does not approve billing-access activation, service grants, bootstrap or deployment. The existing scoped service proposal still lacks the actual API, pool and mapping bindings; complete the [first-apply review](aws-service-access.md#concrete-first-apply-review--november-28) before presenting any apply for approval.
 
 ## Approved quota request — applied capacity verified
 

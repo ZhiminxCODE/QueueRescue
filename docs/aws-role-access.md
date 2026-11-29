@@ -6,6 +6,10 @@ Before the grant, live console inspection found no developer groups, none of the
 
 ## What is prepared
 
+November 28 console review reconfirmed the developer's four policies: AWS-managed `IAMUserChangePassword` and `SignInLocalDevelopmentAccess`, inline `QueueRescueReadiness`, and directly attached `queuerescue-dev-deployment-roles`. The policy previews were read, including all seven delegation statements. Group membership is empty and no user permissions boundary is set. The execution-boundary preview was read through its final statement; its details show a single default version, Version 1, with creation and edit times unchanged since November 25. This is a visual policy review, not an exact-byte API readback or effective-access simulation. Private observations are in `.data/deployment-access-review/administrator-console-access-review.json`.
+
+The user chose to continue administrator console inspection without adding the proposed read-only developer inspection policy. That proposal remains unapproved and unapplied. Do not treat the inspection choice as authorization for service grants, billing-access activation or deployment.
+
 Terraform accepts `execution_permissions_boundary_arn`, default `null`, on all five base Lambda execution roles, the Step Functions role and the optional audit writer. Only the exact `arn:aws:iam::ACCOUNT:policy/queuerescue-ENV-execution-boundary` name in the selected account/environment is accepted. Terraform does not create or edit that policy, inspect its contents, or prove that it exists. Null preserves the existing configuration; it does not mean delegated IAM access is safe to grant.
 
 The offline generator produces two policy documents for the **minimal base stack**:
