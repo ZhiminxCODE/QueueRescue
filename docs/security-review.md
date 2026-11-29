@@ -40,6 +40,8 @@ The separate [Dependency security workflow](../.github/workflows/dependency-secu
 
 Known advisories and scanner failures fail their jobs; the workflow performs no automatic dependency fixes. Its token has only `contents: read`, checkout does not persist credentials, and it uses no AWS credentials or deployment steps. Scanner installation is confined to the CI runner. Local verification used an isolated ignored environment, actionlint validation and the exact audit commands: no reported npm advisories and no reported advisories or skipped entries across all 23 Python packages. These are dated advisory results, not proof of vulnerability absence. Remote execution is a separate check.
 
+For commit `b6e4cea`, the public GitHub runs were inspected and both completed successfully: [Dependency security](https://github.com/ZhiminxCODE/QueueRescue/actions/runs/46209178609) and [CI](https://github.com/ZhiminxCODE/QueueRescue/actions/runs/46209178615). This claim applies to those exact runs, not to later uninspected commits.
+
 To reproduce without changing the running application's environment:
 
 ```sh
