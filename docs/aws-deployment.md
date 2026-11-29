@@ -212,6 +212,20 @@ terraform -chdir=infra/aws plan -destroy -out=reviewed-destroy.tfplan
 
 Do not apply that plan until the data-retention decision and protection settings have been reviewed. This implementation has not performed a deployment or teardown in your account.
 
+November 28 preparation: an ignored cleanup review matrix now covers all 64 resources in the full saved idle plan and identifies the 50-resource [targeted bootstrap alternative](aws-service-access.md#saved-targeted-bootstrap-candidate--november-28). The locator is `.data/aws-plan-review-latest.json`; `cleanup-readiness-review.json` binds the inventory to both saved-plan hashes. This is a predeployment review inventory, not a destroy plan, cleanup grant or teardown rehearsal. Actual live resource IDs, contents and state must replace planning assumptions before cleanup.
+
+| Cleanup area | Required review before execution |
+| --- | --- |
+| Activity | Disable both mappings and consumer/replay activity, inspect workflows and reconcile uncertain effects. Already running work can finish after a kill switch. |
+| Evidence bucket | Export approved masked results; inventory all object versions, delete markers and multipart uploads. Review unexpected prefixes and exact data loss before changing destruction controls. |
+| Tables and pool | Review synthetic data/users and a separate protection-disable update before the exact destroy plan. Retained provisioned tables continue incurring capacity charges. |
+| Queues, functions, workflow and API | Verify exact live ownership, in-flight work and dependencies; review only this sandbox's removal. A failed partial destroy requires a new inventory and plan. |
+| Logs and roles | Export required masked logs; review removal of the six runtime roles and inline policies after dependents. Do not remove a role boundary merely to bypass a permissions failure. |
+| Notifications and budget | Keep monitoring until chargeable resource removal is verified, then review exact subscription/topic/budget removal. Billing is delayed and cannot prove resources are gone. |
+| Resources outside Terraform state | Preserve existing account budgets/monitors, administrator-owned boundary/delegation policies and unrelated log-delivery statements. Any separate revocation or cleanup requires its own scope and approval. |
+
+The developer's prepared service policies explicitly deny several data/destruction operations. Adding another Allow to that identity would not override those Denies. A separately verified authorized cleanup identity and reviewed export/data-loss decision are required **before the first billable resource is created**. The cost clock starts with the bootstrap, not with later worker activation. Do not provision a waiting stack while subsequent grants or approvals are unresolved. If cleanup fails, keep workers off and report residual resources and continued cost exposure immediately.
+
 ## Remaining AWS milestones
 
 Structured telemetry and exact-message/attempt CloudWatch lookup are implemented and verified offline; see the [log-evidence contract](cloud-log-evidence.md). Real-account log delivery, scoped IAM access and console deep links still require live validation. Real account and browser sign-in/CORS validation, large-volume inventory/replay, manual resolution, automated billing attribution and stronger administrator separation for audit archives remain future work. The browser integration is implemented but has not been exercised against a live deployed stack. The current offline tests and mocked Terraform plans do not prove real IAM propagation, Cognito email delivery, service quotas, account policy compatibility, or actual AWS cost.
