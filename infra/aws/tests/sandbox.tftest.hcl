@@ -96,7 +96,7 @@ run "safe_sandbox_plan" {
     error_message = "Application requests must require scoped authentication."
   }
   assert {
-    condition = aws_apigatewayv2_route.preflight.route_key == "OPTIONS /api/{proxy+}" && aws_apigatewayv2_route.preflight.authorization_type == "NONE" && aws_apigatewayv2_route.preflight.target == "integrations/${aws_apigatewayv2_integration.lambda.id}"
+    condition     = aws_apigatewayv2_route.preflight.route_key == "OPTIONS /api/{proxy+}" && aws_apigatewayv2_route.preflight.authorization_type == "NONE" && aws_apigatewayv2_route.preflight.target == "integrations/${aws_apigatewayv2_integration.lambda.id}"
     error_message = "Browser preflight must bypass JWT only on OPTIONS and use the API integration."
   }
   assert {
