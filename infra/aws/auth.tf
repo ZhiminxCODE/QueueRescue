@@ -97,6 +97,14 @@ resource "aws_apigatewayv2_route" "authenticated" {
   authorizer_id        = aws_apigatewayv2_authorizer.cognito.id
   authorization_scopes = ["queuerescue/access"]
 }
+# Browsers send preflight without a JWT. The explicit method takes precedence
+# over ANY; API Gateway's CORS configuration supplies the preflight response.
+resource "aws_apigatewayv2_route" "preflight" {
+  api_id             = aws_apigatewayv2_api.api.id
+  route_key          = "OPTIONS /api/{proxy+}"
+  target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
+  authorization_type = "NONE"
+}
 resource "aws_cloudwatch_log_group" "api" {
   name              = "/aws/apigateway/${local.prefix}"
   retention_in_days = local.minimal ? 1 : 7

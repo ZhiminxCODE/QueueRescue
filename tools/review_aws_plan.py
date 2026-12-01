@@ -17,7 +17,7 @@ FUNCTIONS = ['api', 'collector', 'consumer', 'replay', 'verifier']
 QUEUES = ['source', 'source-dlq', 'replay', 'replay-dlq']
 SINGLETONS = [
     'aws_apigatewayv2_api.api', 'aws_apigatewayv2_authorizer.cognito', 'aws_apigatewayv2_integration.lambda',
-    'aws_apigatewayv2_route.authenticated', 'aws_apigatewayv2_stage.default', 'aws_cloudwatch_log_group.api',
+    'aws_apigatewayv2_route.authenticated', 'aws_apigatewayv2_route.preflight', 'aws_apigatewayv2_stage.default', 'aws_cloudwatch_log_group.api',
     'aws_cognito_resource_server.api', 'aws_cognito_user_pool.operators', 'aws_cognito_user_pool_client.dashboard',
     'aws_cognito_user_pool_domain.login', 'aws_iam_role.workflow', 'aws_iam_role_policy.workflow', 'aws_lambda_permission.api',
     'aws_s3_bucket.evidence', 'aws_s3_bucket_lifecycle_configuration.evidence', 'aws_s3_bucket_policy.evidence',
@@ -174,6 +174,16 @@ def review_plan(plan, account_id, region, environment):
     name('aws_apigatewayv2_api.api', 'name', prefix)
     check('aws_apigatewayv2_authorizer.cognito', 'API_AUTH', lambda v: v['authorizer_type'] == 'JWT')
     check('aws_apigatewayv2_route.authenticated', 'API_AUTH', lambda v: v['authorization_type'] == 'JWT' and v['authorization_scopes'] == ['queuerescue/access'])
+    # Computed IDs can be unknown on first creation; resolved IDs must match.
+    # Unknown bindings remain part of the manual source/live review above.
+    def preflight(v):
+        api_id = resources['aws_apigatewayv2_api.api'].get('id')
+        integration_id = resources['aws_apigatewayv2_integration.lambda'].get('id')
+        return (v['route_key'] == 'OPTIONS /api/{proxy+}' and v['authorization_type'] == 'NONE'
+                and not v.get('authorizer_id') and not v.get('authorization_scopes')
+                and (not api_id or v.get('api_id') == api_id)
+                and (not integration_id or v.get('target') == 'integrations/' + integration_id))
+    check('aws_apigatewayv2_route.preflight', 'API_PREFLIGHT', preflight)
     check('aws_lambda_permission.api', 'API_PRINCIPAL', lambda v: v['principal'] == 'apigateway.amazonaws.com' and v['action'] == 'lambda:InvokeFunction')
     name('aws_cloudwatch_log_group.api', 'name', '/aws/apigateway/' + prefix)
     check('aws_cloudwatch_log_group.api', 'LOG_PROFILE', lambda v: v['retention_in_days'] == 1)

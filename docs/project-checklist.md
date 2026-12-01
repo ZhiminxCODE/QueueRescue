@@ -62,10 +62,12 @@ Exit: correct non-root identity, sufficient quotas, reviewed permissions and a r
 
 ## 3. Validate the first real AWS workflow
 
-- [ ] **Me:** Apply the reviewed sandbox plan and inspect actual resource/IAM configuration. No stack has been deployed yet.
+December 1 follow-up: the approved November 29 idle deployment created 64 resources. Private configuration readback passed 41 checks and recorded workers disabled. Both approved application accounts have their separate groups and accepted invitation requests; delivery and interactive sign-in remain unverified. Browser preflight returned 401 and blocks the browser workflow. The narrow OPTIONS-route correction passes 231 Python tests and 32 mocked Terraform safety plans locally and requires a new saved plan, separate apply approval and live HTTP verification. The earlier cleanup target has passed; current resource status and actual costs must be inspected before extending the demo.
+
+- [x] **Me:** Apply the exact approved idle plan and inspect actual resource/IAM configuration. Initial readback passed 41 selected checks; current status requires refresh.
 - [x] **You:** Approve two Gmail aliases of the configured notification address for distinct Operator and Approver application accounts, their respective groups and AWS invitation emails after approved deployment. No Admin assignment is authorized; exact addresses remain private.
 - [ ] **You:** Complete the application accounts' password/MFA steps directly in Cognito after invitations. These are separate from the IAM developer/administrator login.
-- [ ] **Me:** Create/configure the application users/groups and confirm delivery and role assignment.
+- [ ] **Me:** Confirm invitation delivery and interactive sign-in. Both approved accounts were created and exact separate role assignments verified; AWS accepted invitation requests.
 - [ ] **Me:** Generate ignored dashboard settings from real outputs; verify real Cognito redirects, sign-out, token expiry, API authorization, and browser CORS.
 - [ ] **Me:** Seed no more than 25 synthetic events for the first approved demonstration and confirm source processing/dead lettering.
 - [ ] **Me:** Exercise collection consent, masked investigation, explicit selection, immutable plan review, separate approval, replay, and domain-confirmed verification through the browser.

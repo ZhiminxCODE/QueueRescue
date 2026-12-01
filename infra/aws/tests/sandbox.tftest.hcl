@@ -30,6 +30,9 @@ mock_provider "aws" {
   mock_resource "aws_cognito_user_pool" {
     defaults = { id = "us-east-1_example123", arn = "arn:aws:cognito-idp:us-east-1:123456789012:userpool/us-east-1_example123" }
   }
+  mock_resource "aws_apigatewayv2_integration" {
+    defaults = { id = "mock-integration" }
+  }
   mock_resource "aws_apigatewayv2_api" {
     defaults = { execution_arn = "arn:aws:execute-api:us-east-1:123456789012:example123", api_endpoint = "https://example123.execute-api.us-east-1.amazonaws.com" }
   }
@@ -90,7 +93,11 @@ run "safe_sandbox_plan" {
   }
   assert {
     condition     = aws_apigatewayv2_route.authenticated.authorization_type == "JWT" && contains(aws_apigatewayv2_route.authenticated.authorization_scopes, "queuerescue/access")
-    error_message = "Every AWS API route must require scoped authentication."
+    error_message = "Application requests must require scoped authentication."
+  }
+  assert {
+    condition = aws_apigatewayv2_route.preflight.route_key == "OPTIONS /api/{proxy+}" && aws_apigatewayv2_route.preflight.authorization_type == "NONE" && aws_apigatewayv2_route.preflight.target == "integrations/${aws_apigatewayv2_integration.lambda.id}"
+    error_message = "Browser preflight must bypass JWT only on OPTIONS and use the API integration."
   }
   assert {
     condition     = contains(aws_cognito_user_pool_client.dashboard.callback_urls, "http://localhost:8000/") && contains(aws_apigatewayv2_api.api.cors_configuration[0].allow_origins, "http://localhost:8000")

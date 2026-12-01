@@ -52,10 +52,11 @@ def base_plan():
     add('aws_cognito_resource_server.api')
     add('aws_cognito_user_pool_client.dashboard',generate_secret=False,allowed_oauth_flows=['code'],allowed_oauth_scopes=['openid','email','queuerescue/access'],callback_urls=variables['callback_urls'],logout_urls=variables['callback_urls'])
     add('aws_cognito_user_pool_domain.login',domain=f'queuerescue-dev-{ACCOUNT}')
-    add('aws_apigatewayv2_api.api',name='queuerescue-dev',cors_configuration=[{'allow_origins':['http://localhost:8000']}])
+    add('aws_apigatewayv2_api.api',id='api-test',name='queuerescue-dev',cors_configuration=[{'allow_origins':['http://localhost:8000']}])
     add('aws_apigatewayv2_authorizer.cognito',authorizer_type='JWT')
-    add('aws_apigatewayv2_integration.lambda')
+    add('aws_apigatewayv2_integration.lambda',id='lambda-test')
     add('aws_apigatewayv2_route.authenticated',authorization_type='JWT',authorization_scopes=['queuerescue/access'])
+    add('aws_apigatewayv2_route.preflight',api_id='api-test',route_key='OPTIONS /api/{proxy+}',authorization_type='NONE',target='integrations/lambda-test',authorizer_id=None,authorization_scopes=[])
     add('aws_apigatewayv2_stage.default')
     add('aws_lambda_permission.api',principal='apigateway.amazonaws.com',action='lambda:InvokeFunction')
     add('aws_cloudwatch_log_group.api',name='/aws/apigateway/queuerescue-dev',retention_in_days=1)
@@ -74,7 +75,7 @@ class PlanReviewTests(unittest.TestCase):
 
     def test_idle_plan_passes_selected_checks_without_authorizing_deployment(self):
         report=self.check(base_plan());self.assertTrue(report['checks_passed'],report['issues']);self.assertFalse(report['deployment_ready'])
-        self.assertEqual(report['resource_count'],62);self.assertTrue(report['manual_reviews'])
+        self.assertEqual(report['resource_count'],63);self.assertTrue(report['manual_reviews'])
 
     def test_unsupported_or_partial_formats_are_rejected(self):
         for plan in [{},[],{'format_version':'2.0'}, {'plan_format_version':'1.2'}]:self.assert_rejected(plan,'PLAN_FORMAT')
@@ -115,6 +116,20 @@ class PlanReviewTests(unittest.TestCase):
         for address,key,value,code in [('aws_cognito_user_pool.operators','mfa_configuration','OFF','COGNITO_PROFILE'),('aws_cognito_user_pool_client.dashboard','generate_secret',True,'COGNITO_CLIENT'),('aws_apigatewayv2_route.authenticated','authorization_type','NONE','API_AUTH'),('aws_apigatewayv2_api.api','cors_configuration',[{'allow_origins':['*']}],'API_CORS')]:
             plan=base_plan();resource(plan,address)['change']['after'][key]=value;self.assert_rejected(plan,code)
         plan=base_plan();plan['variables']['callback_urls']['value']=['http://external.example/'];self.assert_rejected(plan,'CALLBACK_URLS')
+
+    def test_preflight_exception_is_required_and_cannot_expose_application_methods(self):
+        plan=base_plan()
+        plan['resource_changes'].remove(resource(plan,'aws_apigatewayv2_route.preflight'))
+        self.assert_rejected(plan,'API_PREFLIGHT')
+        plan=base_plan()
+        self.assertTrue(self.check(plan)['checks_passed'])
+        for key,value in [('route_key','ANY /api/{proxy+}'),('authorization_type','JWT'),
+                          ('target','integrations/unrelated'),('api_id','unrelated'),
+                          ('authorizer_id','jwt-test'),('authorization_scopes',['queuerescue/access'])]:
+            with self.subTest(key=key):
+                invalid=copy.deepcopy(plan)
+                resource(invalid,'aws_apigatewayv2_route.preflight')['change']['after'][key]=value
+                self.assert_rejected(invalid,'API_PREFLIGHT')
 
     def test_business_and_audit_ttl_accept_known_disabled_and_reject_unknown(self):
         plan=base_plan()
